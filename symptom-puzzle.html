@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hormone Imbalance Symptom Puzzle</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef7ff;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  margin-top: 10px;
+}
+
+#game-area {
+  display: flex;
+  justify-content: space-between;
+  width: 90%;
+  margin: 30px auto;
+}
+
+.column {
+  width: 45%;
+}
+
+#pieces, #categories {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 3px solid #7dc9ff;
+  min-height: 400px;
+}
+
+.piece {
+  padding: 10px;
+  margin: 10px;
+  background: #dff1ff;
+  border: 2px solid #7dc9ff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.piece.correct {
+  background: #b8ecb1;
+  border-color: #4CAF50;
+  cursor: default;
+}
+
+.category {
+  padding: 15px;
+  margin: 15px;
+  background: #fff8dc;
+  border: 2px solid #f4c542;
+  border-radius: 10px;
+}
+
+.category.highlight {
+  background: #ffe6a1;
+}
+
+.hidden {
+  display: none;
+}
+
+#game-over {
+  background: white;
+  width: 60%;
+  margin: 40px auto;
+  padding: 30px;
+  border: 3px solid #7dc9ff;
+  border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧩 Symptom Puzzle Game</h1>
+<p>Match each symptom to the correct category!</p>
+
+<div id="game-area">
+  <div class="column">
+    <h2>Puzzle Pieces</h2>
+    <div id="pieces"></div>
+  </div>
+
+  <div class="column">
+    <h2>Categories</h2>
+    <div id="categories">
+      <div class="category" data-category="physical">Physical Symptoms</div>
+      <div class="category" data-category="emotional">Emotional Symptoms</div>
+      <div class="category" data-category="other">Other Medical Effects</div>
+    </div>
+  </div>
+</div>
+
+<div id="game-over" class="hidden">
+  <h2>🎉 Puzzle Complete! 🎉</h2>
+  <p>You sorted all symptoms correctly!</p>
+  <button onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+/* --------------------------
+   SYMPTOMS DIRECTLY FROM SCRIPT
+-------------------------- */
+const symptoms = [
+  // Physical
+  { text: "Unexplained weight gain", type: "physical" },
+  { text: "Unexplained weight loss", type: "physical" },
+  { text: "Hair loss", type: "physical" },
+  { text: "Skin changes", type: "physical" },
+  { text: "Heart rate changes", type: "physical" },
+  { text: "Digestive issues", type: "physical" },
+  { text: "Trouble adapting to temperature", type: "physical" },
+  { text: "Extreme fatigue", type: "physical" },
+
+  // Emotional
+  { text: "Mood swings", type: "emotional" },
+  { text: "Anxiety", type: "emotional" },
+  { text: "Constant annoyance", type: "emotional" },
+  { text: "Brain fog", type: "emotional" },
+  { text: "Poor memory", type: "emotional" },
+  { text: "Trouble concentrating", type: "emotional" },
+  { text: "Insomnia", type: "emotional" },
+  { text: "Headaches", type: "emotional" },
+
+  // Other medical effects
+  { text: "Irregular menstrual cycles", type: "other" },
+  { text: "Fertility issues", type: "other" },
+  { text: "Urinary issues", type: "other" },
+  { text: "GI dysfunction", type: "other" },
+  { text: "Muscle pain", type: "other" },
+  { text: "High cholesterol", type: "other" }
+];
+
+/* Shuffle puzzle pieces */
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+let selectedPiece = null;
+let correctCount = 0;
+
+function startPuzzle() {
+  const piecesContainer = document.getElementById("pieces");
+  piecesContainer.innerHTML = "";
+
+  shuffle(symptoms).forEach((symptom, index) => {
+    const div = document.createElement("div");
+    div.classList.add("piece");
+    div.textContent = symptom.text;
+    div.dataset.type = symptom.type;
+
+    div.onclick = () => {
+      if (div.classList.contains("correct")) return;
+      selectedPiece = div;
+      highlightCategories(true);
+    };
+
+    piecesContainer.appendChild(div);
+  });
+
+  document.querySelectorAll(".category").forEach(cat => {
+    cat.onclick = () => {
+      if (!selectedPiece) return;
+
+      if (cat.dataset.category === selectedPiece.dataset.type) {
+        selectedPiece.classList.add("correct");
+        correctCount++;
+        selectedPiece.onclick = null;
+      } else {
+        selectedPiece.style.animation = "shake 0.3s";
+        setTimeout(() => selectedPiece.style.animation = "", 300);
+      }
+
+      selectedPiece = null;
+      highlightCategories(false);
+
+      if (correctCount === symptoms.length) {
+        document.getElementById("game-area").classList.add("hidden");
+        document.getElementById("game-over").classList.remove("hidden");
+      }
+    };
+  });
+}
+
+function highlightCategories(on) {
+  document.querySelectorAll(".category").forEach(cat => {
+    if (on) cat.classList.add("highlight");
+    else cat.classList.remove("highlight");
+  });
+}
+
+startPuzzle();
+</script>
+
+</body>
+</html>
